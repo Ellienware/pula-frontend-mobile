@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "PULA",
+    "slug": "momocircle-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "momocircle",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.momocircle.mobile"
+    },
+    "android": {
+      "package": "dev.momocircle.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "PULA uses the camera to scan a taxi's QR payment code."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PULA uses your photo library so you can send a picture (like a receipt) to PULA AI.",
+          "cameraPermission": "PULA uses the camera so you can take a picture (like a receipt) to send to PULA AI."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "PULA uses the microphone so you can talk to PULA AI instead of typing."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "PULA uses the microphone so you can talk to PULA AI instead of typing.",
+          "speechRecognitionPermission": "PULA uses speech recognition to turn what you say into text for PULA AI."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {}
+    }
+  }
+}
