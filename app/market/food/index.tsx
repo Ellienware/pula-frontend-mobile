@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Badge, Card, PageHeader } from '../../../components/Card';
 import { Button } from '../../../components/Button';
 import { FoodOfferCard } from '../../../components/food/FoodOfferCard';
@@ -9,6 +9,7 @@ import { useFoodLocation } from '../../../components/food/useFoodLocation';
 import { formatMoney } from '../../../components/MoneyDisplay';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/States';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
+import { resolveImageUrl } from '../../../lib/imageUrl';
 import { foodApi, type FoodFilters } from '../../../services/foodApi';
 import { marketApi } from '../../../services/marketApi';
 import { MATCH_LEVEL_LABELS, ratingLabel, type FoodOffer, type FoodSort, type FulfilmentFilter, type RestaurantSummary } from '../../../types/food';
@@ -159,12 +160,32 @@ export default function FoodScreen() {
 }
 
 function RestaurantCard({ r }: { r: RestaurantSummary }) {
+  const [logoFailed, setLogoFailed] = React.useState(false);
+
   return (
     <Pressable onPress={() => router.push(`/restaurant/${r.id}`)} accessibilityRole="button">
-      <Card style={{ marginBottom: spacing[3], gap: spacing[1] }}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.name}>{r.name}</Text>
-          {!r.open ? <Badge label={r.closedReason ?? 'Closed'} fg={colors.dangerStrong} bg={colors.dangerSoft} /> : null}
+      <Card style={{ marginBottom: spacing[3], gap: spacing[2] }}>
+        <View style={styles.restaurantCardHeader}>
+          {r.logoUrl && !logoFailed ? (
+            <Image
+              source={{ uri: resolveImageUrl(r.logoUrl) }}
+              style={styles.restaurantLogo}
+              resizeMode="cover"
+              onError={() => setLogoFailed(true)}
+            />
+          ) : (
+            <View style={[styles.restaurantLogo, styles.restaurantLogoPlaceholder]}>
+              <Text style={styles.restaurantLogoInitial}>
+                {r.name.slice(0, 1).toUpperCase()}
+              </Text>
+            </View>
+          )}
+          <View style={styles.restaurantHeading}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.name}>{r.name}</Text>
+              {!r.open ? <Badge label={r.closedReason ?? 'Closed'} fg={colors.dangerStrong} bg={colors.dangerSoft} /> : null}
+            </View>
+              </View>
         </View>
         {r.description ? <Text style={styles.muted}>{r.description}</Text> : null}
         {r.area ? <Text style={styles.fact}>{r.area}{r.branchCount > 1 ? ` · ${r.branchCount} branches` : ''}</Text> : null}
@@ -225,5 +246,10 @@ const styles = StyleSheet.create({
   name: { fontSize: fontSize.md, fontWeight: '700', color: colors.ink, flex: 1 },
   fact: { fontSize: fontSize.sm, color: colors.ink },
   muted: { fontSize: fontSize.xs, color: colors.muted },
+  restaurantCardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  restaurantLogo: { width: 68, height: 68, borderRadius: radius.md, backgroundColor: colors.card },
+  restaurantLogoPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldSoft },
+  restaurantLogoInitial: { fontSize: fontSize.xl, fontWeight: '700', color: colors.ink },
+  restaurantHeading: { flex: 1, gap: spacing[1] },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing[2] },
 });

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Badge, Card, PageHeader } from '../../../components/Card';
 import { Button } from '../../../components/Button';
 import { FoodReviewsPanel } from '../../../components/food/FoodReviewsPanel';
@@ -9,6 +9,7 @@ import { ModifierSheet } from '../../../components/food/ModifierSheet';
 import { formatMoney } from '../../../components/MoneyDisplay';
 import { ErrorState, LoadingState } from '../../../components/States';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
+import { resolveImageUrl } from '../../../lib/imageUrl';
 import { FULFILMENT_OPTION_LABELS } from '../../../lib/marketLabels';
 import { foodApi } from '../../../services/foodApi';
 import { marketApi } from '../../../services/marketApi';
@@ -21,6 +22,7 @@ export default function RestaurantScreen() {
   const [choosing, setChoosing] = useState<MenuItem | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const restaurant = useQuery({ queryKey: ['restaurant', id], queryFn: () => foodApi.restaurant(id) });
   const menu = useQuery({ queryKey: ['restaurant-menu', id, branchId], queryFn: () => foodApi.menu(id, branchId || undefined) });
@@ -55,6 +57,20 @@ export default function RestaurantScreen() {
   return (
     <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
       <Stack.Screen options={{ headerShown: true, title: r.name, headerStyle: { backgroundColor: colors.paper } }} />
+      <View style={styles.logoWrap}>
+        {r.logoUrl && !logoFailed ? (
+          <Image
+            source={{ uri: resolveImageUrl(r.logoUrl) }}
+            style={styles.restaurantDetailLogo}
+            resizeMode="contain"
+            onError={() => setLogoFailed(true)}
+          />
+        ) : (
+          <View style={[styles.restaurantDetailLogo, styles.logoPlaceholder]}>
+            <Text style={styles.logoInitial}>{r.name.slice(0, 1).toUpperCase()}</Text>
+          </View>
+        )}
+      </View>
       <PageHeader title={r.name} subtitle={r.description ?? undefined} />
 
       <Card style={{ gap: spacing[2] }}>
@@ -95,6 +111,7 @@ export default function RestaurantScreen() {
             <Text style={styles.cat}>{cat.name}</Text>
             {cat.items.map((item) => (
               <View key={item.id} style={styles.item}>
+                <MenuItemImage imageUrl={item.imageUrl} name={item.name} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.itemName}>{item.name}</Text>
                   {item.description ? <Text style={styles.muted}>{item.description}</Text> : null}
@@ -136,8 +153,33 @@ export default function RestaurantScreen() {
   );
 }
 
+function MenuItemImage({ imageUrl, name }: { imageUrl: string | null; name: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (imageUrl && !failed) {
+    return (
+      <Image
+        source={{ uri: resolveImageUrl(imageUrl) }}
+        style={styles.menuItemImage}
+        resizeMode="cover"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <View style={[styles.menuItemImage, styles.menuItemImagePlaceholder]}>
+      <Text style={styles.menuItemImageInitial}>{name.slice(0, 1).toUpperCase()}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.paper },
+  logoWrap: { alignItems: 'center', marginBottom: spacing[2] },
+  restaurantDetailLogo: { width: 112, height: 112, borderRadius: radius.lg, backgroundColor: colors.card },
+  logoPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldSoft },
+  logoInitial: { fontSize: 36, fontWeight: '700', color: colors.ink },
   container: { padding: spacing[5], paddingBottom: spacing[16], gap: spacing[4] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], flexWrap: 'wrap' },
   fact: { fontSize: fontSize.sm, color: colors.ink },
@@ -150,7 +192,10 @@ const styles = StyleSheet.create({
   chipOn: { borderColor: colors.gold, backgroundColor: colors.goldSoft },
   chipText: { fontSize: fontSize.sm, color: colors.ink },
   cat: { fontSize: fontSize.lg, fontWeight: '700', color: colors.ink },
-  item: { flexDirection: 'row', gap: spacing[3], paddingVertical: spacing[3], borderTopWidth: 1, borderTopColor: colors.line },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], borderTopWidth: 1, borderTopColor: colors.line },
+  menuItemImage: { width: 76, height: 76, borderRadius: radius.md, backgroundColor: colors.cardSunken },
+  menuItemImagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
+  menuItemImageInitial: { fontSize: fontSize.xl, fontWeight: '700', color: colors.muted2 },
   itemName: { fontSize: fontSize.base, fontWeight: '700', color: colors.ink },
   price: { fontSize: fontSize.md, fontWeight: '700', color: colors.ink },
 });

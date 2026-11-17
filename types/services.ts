@@ -18,7 +18,7 @@ export interface ServiceListing {
   id: string; businessId: string; businessName: string; categoryId: string; categoryName: string; name: string;
   description: string | null; pricingModel: ServicePricingModel; price: number | null; currency: string;
   materialsResponsibility: ServiceMaterials; status: string; serviceAreas: string[]; ratingAverage: number;
-  ratingCount: number; providerVerification: string; acceptingRequests: boolean;
+  ratingCount: number; providerVerification: string; acceptingRequests: boolean; imageUrls: string[];
 }
 export interface ServiceQuote {
   id: string; requestId: string; versionNo: number; status: ServiceQuoteStatus; labourAmount: number;

@@ -105,7 +105,7 @@ export default function MyPulaScreen() {
         <ListRow icon="sprout" title="PULA Future" subtitle="Planning and learning. Nothing here moves money." onPress={() => router.push('/future')} />
       </View>
 
-      <SectionHeader title="Business" />
+      {/* <SectionHeader title="Business" />
       {lookingUpBusiness ? (
         <View accessible accessibilityLabel="Checking for a business workspace" style={styles.list}><Skeleton height={56} /></View>
       ) : entry === 'owner' ? (
@@ -119,7 +119,7 @@ export default function MyPulaScreen() {
         <ListRow icon="store" title="Start a business" subtitle="Sell on the Market or run a shop in PULA" onPress={() => router.push('/business/new')} />
       ) : (
         <ListRow icon="briefcase" title="Business workspace" unavailableReason="We couldn't check your business right now. Pull down to try again." />
-      )}
+      )} */}
 
       <SectionHeader title="Help and settings" />
       <View style={styles.list}>

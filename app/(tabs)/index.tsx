@@ -21,7 +21,6 @@ const QUICK_ACTIONS: { label: string; icon: IconName; hint: string; onPress: () 
   { label: 'Save', icon: 'savings', hint: 'Circles, stokvels and Save-to-Buy', onPress: () => router.push('/(tabs)/circles') },
   { label: 'Wallet', icon: 'wallet', hint: 'Demo wallet', onPress: () => router.push('/wallet') },
   { label: 'Plan', icon: 'sprout', hint: 'PULA Future planning', onPress: () => router.push('/future') },
-  { label: 'Cash flow', icon: 'trending', hint: 'Track income and spending', onPress: () => router.push('/(tabs)/money/cashflow') },
   { label: 'PULA AI', icon: 'message', hint: 'Ask the assistant', onPress: () => router.push('/ask-pula') },
 ];
 
