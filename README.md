@@ -1,4 +1,4 @@
-# MoMoCircle Mobile (Expo / React Native)
+## Mobile (Expo / React Native)
 
 A dedicated mobile client for MoMoCircle, consuming the existing Spring Boot
 backend. This does **not** replace the web frontend or touch the backend —
